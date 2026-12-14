@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cpi-research"
+version = "0.1.0"
+description = "Prefix replay, arithmetic traces and evaluation for spoken error verification"
+requires-python = ">=3.11,<3.12"
+dependencies = []
+license = { file = "LICENSE" }
+
+[project.urls]
+Repository = "https://github.com/kayas881/cpi-research"
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+listen = ["sounddevice>=0.5,<0.6"]
+figures = ["matplotlib>=3.9,<4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"cpi.generation" = ["*.toml"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

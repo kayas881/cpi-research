@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: Please cite Ayan Salmani, this title, version and the exact software revision used.
+title: 'Causal Proactive Intervention: replay and evaluation tools'
+type: software
+authors:
+- given-names: Ayan
+  family-names: Salmani
+  affiliation: Independent Researcher, India
+  website: https://github.com/kayas881
+version: 0.1.0
+keywords:
+- incremental speech recognition
+- spoken arithmetic
+- causal evaluation
+license: MIT
+repository-code: https://github.com/kayas881/cpi-research

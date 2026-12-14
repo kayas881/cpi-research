@@ -1,0 +1,5 @@
+arm,rows,targets,predicted,correct,unsupported,joint,p95_ms
+Prior grammar,1080,448,204,188,,,0.048
+Revised rules,1080,448,360,360,0,960,0.071
+Guarded model,1080,448,474,444,55,598,2672.05
+Hybrid,1080,448,449,448,17,1021,2485.085

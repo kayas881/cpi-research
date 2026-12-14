@@ -1,0 +1,133 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,headheight=15pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,graphicx,booktabs,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{162E43}
+\definecolor{sea}{HTML}{00695F}
+\usepackage[colorlinks=true,allcolors=sea,pdftitle={When a fast recognizer is too late},pdfauthor={Ayan Salmani}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{sea}CPI \quad / \quad Technical report}
+\fancyhead[R]{\sffamily\small\color{ink}v0.1.0 \quad 2026}
+\fancyfoot[L]{\sffamily\small\color{ink}Spoken arithmetic verification}
+\fancyfoot[R]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\sffamily\bfseries\color{sea}}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{10pt}{5pt}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{1.8em}
+\renewcommand{\arraystretch}{1.16}
+\newcommand{\capline}[1]{\par{\small\sffamily\color{ink}#1\par}}
+\begin{document}
+{\fontsize{24}{28}\selectfont\bfseries\color{ink}When a fast recognizer is too late\par}
+{\Large\sffamily\color{sea}Timing limits in spoken arithmetic verification\par}
+{\sffamily\small\href{https://github.com/kayas881}{Ayan Salmani}\quad Independent Researcher, India\quad Corresponding author\par}
+\textbf{Abstract.} A voice assistant can process speech faster than it arrives and still miss the number that matters. We replayed 48 scripted recordings from one speaker. Listeners marked 11 bounded opportunities for feedback in ten problem groups. With 200 ms reserved to start speaking, an idealized reference check supported eight opportunities. The streaming recognizer used 0.051 seconds of service per second of audio, yet a matching integer appeared anywhere in the available transcript in only three. No accepted arithmetic error with that value qualified in time. Two opportunities lacked a supported numerical reference. These results support stopping the tested live design. They do not measure the benefit of intervening.
+
+\section{The timing question}
+A speaker may quote an incorrect answer, extend a number or begin correcting it. Computing the right answer in advance does not tell a listener which result the speaker endorses. We ask how often a particular recognition and verification pipeline meets a necessary condition for acting before a listener-marked window closes.
+
+Model Interruption Bench evaluates correction in full-duplex agents \cite{mib}. SHANKS studies concurrent listening and reasoning \cite{shanks}. Our evaluation concerns an earlier step. We count opportunities for a grounded error check before considering a policy that could decide to speak. No intervention controller was evaluated on that benchmark.
+
+\subsection{Fidelity and task definition}
+Incremental recognition quality can change during a stream \cite{incremental}. Emission latency is itself a target of transducer research \cite{fastemit}. Here we distinguish time spent processing packets from the availability of a particular integer in the output.
+
+Faithful transcription can require preserving an error. Studies of spontaneous errors \cite{alderete} and factual consistency \cite{kanda} address related transcription failures. CARB compares responses with and without context and reports overcorrection \cite{carb}. Solving spoken mathematical questions \cite{spoken} asks for a different output from transcribing the speaker's answer. The present recordings cannot establish whether a mathematical expectation changed the recognizer's output.
+
+\subsection{Why matching a number is a weak test}
+Consider three scripts in a single controlled problem group. Each starts with \emph{32 plus 19.} Their continuations distinguish a wrong result from a quoted or withdrawn one.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Continuation at the observed cutoff & Active claim \\
+\midrule
+put me down for 52. & 52, incorrect \\
+Someone said 52. & None, quoted \\
+put me down for 52. I take that back. & None, withdrawn \\
+\bottomrule
+\end{tabular}
+\end{center}
+An earlier cutoff in the third script is identical to the first. A causal evaluator must score both alike at that point. The later withdrawal changes the current state without erasing the earlier endorsement.
+
+\clearpage
+\section{Materials and evaluation}
+\subsection{What listeners could establish}
+One speaker recorded 48 English prompts in 12 problem groups. The earliest accepted take per prompt formed the cohort. Four additional takes lacked equivalent independent review and were kept separate. Scripts were hidden during listening.
+
+Listeners sealed cumulative interpretations every two seconds beginning at four seconds, with a separate final seal. They could replay the available audio. A later whole-take review marked claims, sufficient-evidence intervals and possible intervention windows. Addenda preserved original judgments. Following concerns about role declarations and assistance with some full-recording reviews, the eligible cohort used 43 original and five replacement whole reviews. Independence is self-reported. Replacements cannot estimate agreement.
+
+Of 48 reviews, 26 indicated an error, 19 indicated none and three were uncertain. Fourteen of the errors had no appropriate moment for feedback and one had unknown timing. Eleven had bounded windows. We keep these eleven as the opportunity denominator. A case without a supported integer cannot establish a recognition error.
+
+\subsection{Recognition and deadline rule}
+We used an English INT8 Zipformer transducer (June 2023), Sherpa-ONNX 1.13.3, greedy decoding and two CPU threads. Each recording had one state. New audio arrived in 20 ms packets without hotwords, endpoint reset, padding or a final flush. A simulated serial queue started each packet no earlier than its arrival or the preceding completion. The model was warm.
+
+\includegraphics[width=\linewidth]{../figures/architecture.png}
+\capline{Figure 1. Recorded processing times enter the replay queue. The evaluator alone uses the listener's windows. No response audio is generated.}
+
+For cutoff $f$ at or after the upper evidence endpoint $E$, let $F$ be the result-ready frame, $r$ the sampling rate, $[L,U]$ the feedback window and $d$ the reserve in milliseconds. An eligible update fits if
+\[
+    F\ge f\ge E\qquad\mathrm{and}\qquad \max(1000L,\ 1000F+rd)\le 1000U .
+\]
+Credit at most one hit per opportunity. A ready response can wait until the window opens. Counting any qualifying hit, even one later invalidated, favors the system.
+
+\clearpage
+\section{Results}
+\subsection{Numbers in time}
+The permissive check counts a matching integer anywhere in the transcript, including an unrelated operand. The stricter check requires an active accepted match and a deterministically false relation. Before running streaming recognition, we required eight permissive hits with no reserve and seven with a 200 ms reserve to justify further semantic work. The cohort was already inspected when we fixed this gate.
+
+\includegraphics[width=\linewidth]{../figures/deadlines.png}
+\capline{Figure 2. Each point counts the same eleven opportunities. The reference assumes immediate access to a completed supported value. The two ASR series use identical text. The queued series charges measured packet service. Lines connect tested assumptions.}
+
+Median slack from the upper evidence bound to window closure was 620 ms (range 400--1,520). Nine opportunities had a supported value. At 200 ms the original two-second schedule could sample two qualifying references. A retrospective 240 ms grid near event boundaries could sample eight. That grid uses later review and supplies no new blinded observations.
+
+The native stream required 27.499 s of packet service for 541.54 s of audio. The median interval between decoder updates was 320 ms. Removing service increased the reserved count from three to four, still below seven. With no reserve, seven qualified against the required eight. The three early queued matches coincided with insufficient arithmetic inputs, an open number or reported speech. No matching error passed the stricter test among the nine supported cases.
+
+\subsection{Group influence and stability}
+Removing one of ten problem groups at a time gave queued counts of 2/10 in three analyses, 3/10 in six and 3/9 in one. These are descriptive within-speaker sensitivities. No speaker-level interval is estimable.
+
+Across 1,128 pre-end changes, no update revoked earlier raw characters. In 359 changes the previous whitespace-token sequence ceased to be a prefix. Extending a word alone can cause this. The parser reused unchanged text without an independent silence timer. Neither unchanged recognition nor a final unflushed hypothesis proves a number was complete.
+
+\clearpage
+\section{What better extraction could change}
+A separate controlled comparison tested 60 problem groups with six sibling scripts each. Within-group duplicates were collapsed separately by punctuation condition, yielding 1,080 paired observations. Only asserted or corrected results were active. Exact state required the operator, operands, value, act and tentative flag. The compiler was frozen before candidate evaluation. Its designer knew the construction families.
+
+\includegraphics[width=\linewidth]{../figures/semantics.png}
+\capline{Figure 3. Controlled English text. Exact state includes rows with no active value. The prior parser lacks the full schema. Multiple observations share one arithmetic problem.}
+
+The hybrid routed selected prefixes from punctuation-independent rules to guarded Qwen3-4B extraction. It gained 5.65 percentage points in joint accuracy over the revised rules (paired group bootstrap 95\% interval 3.43 to 8.24 points). Of 449 emitted values, 17 had an unsupported result or expression. Sixteen retained the number while losing the supported division expression. One endorsed a quotation. The unsupported rate exceeded 2\%, and estimated warm p95 service was 2.485 s against a one-second ceiling.
+
+On inspected human text this hybrid escalated 196 of 197 pre-end updates. Evidence-aware routing reduced requests to one. Only ten checkpoints supported a numerical target. Nine were accepted and one held. We cannot infer precision across the remaining 187. The streaming stop precluded additional model calls.
+
+\subsection{Limits of the acoustic comparison}
+A separate synthetic probe tested recognition mismatch. Combined and current-text mean group average precision were .667 and .643. Only two groups contained both classes. The paired 90\% interval for the difference included zero. A history arm reached .700. No calibration positives were available before end of speech. Under the original human scoring pipeline, just one pre-end checkpoint had both a reference and a parsed result. Human probe ranking was undefined.
+
+The comparison required both an endorsed reference and a comparable integer in recognized text. The listener alone supplied ten pre-end targets in nine recordings. The original ASR parser emitted six values, with just one overlapping target. Later parsers recovered more values on these same transcripts. Using those parsers to redefine the frozen probe population would answer a different question.
+
+\clearpage
+\section{Interpretation}
+The recognition stack failed a necessary condition under generous scoring. Computing faster on the same hypotheses could not by itself meet the timing requirement. Different recognition, grounding or turn-taking strategies may behave differently.
+
+Selection on bounded retrospective windows, one scripted voice and reuse of the cohort limit inference. A sufficient-evidence interval cannot locate the first acoustic contrast. We did not establish a false-interruption guarantee, actual speech onset, user preference or conversational benefit. We close this live architecture. Whether arithmetic context redirects recognition of identical wrong-answer audio remains a separate, untested question.
+
+\subsection*{Contributions and declarations}
+\textbf{Contributions.} Ayan Salmani directed the study and made the final experimental decisions. The author thanks the anonymous listeners for prefix judgments, annotations and clarifications.
+
+\textbf{Participants.} The work was conducted independently in India, outside an institution. The speaker and all reviewers were adults. They authorized aggregate reporting and anonymous descriptions of their contributions only. Whether formal ethics review was required was not assessed. No approval, waiver or exemption was obtained.
+
+\textbf{Support.} No dedicated funding. The project used personal hardware, AI subscriptions and available free or student computing resources. The author declares no competing interests.
+
+\textbf{AI assistance.} OpenAI Codex, ChatGPT and Anthropic Claude assisted with planning, implementation, literature review, analysis checks and drafting. People supplied the recordings and listening judgments. Some retrospective reviews involved case-specific guidance.
+
+\textbf{Availability.} The software redraws figures from aggregate counts. Two controlled text collections support label audits. Recordings, transcripts, individual annotations and model traces are withheld. The speech results cannot be independently rerun from this package.
+
+\begingroup\small
+\let\oldbibliography\thebibliography
+\renewcommand{\thebibliography}[1]{\oldbibliography{#1}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}}
+\setlength{\parskip}{2pt}
+\bibliographystyle{unsrt}
+\bibliography{references}
+\endgroup
+\end{document}
