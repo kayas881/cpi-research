@@ -38,6 +38,6 @@ Model Interruption Bench was reserved for evaluation. No benchmark examples, ali
 
 Ayan Salmani directed the independent study in India and made the final experimental decisions. The project received no dedicated funding. It used personal hardware, AI subscriptions and available free or student computing resources. The author declares no competing interests.
 
-The speaker and all reviewers were adults. They authorized aggregate reporting and anonymous descriptions of their contributions only. Formal review requirements were never assessed. No ethics approval, waiver or exemption was obtained. No participant-level data are released.
+The speaker and all reviewers were adults. At v0.1.0 they authorized aggregate reporting and anonymous contribution descriptions only. The project owner subsequently confirmed permission from all contributors, including replacement reviewers, to share the recordings and individual listening judgments under CC BY 4.0. See [data availability](data.md#data-availability). Formal review requirements were never assessed. No ethics approval, waiver or exemption was obtained.
 
 OpenAI Codex, ChatGPT and Anthropic Claude assisted with planning, software implementation, literature review, analysis checks and drafting. Humans provided speech and listening judgments. Case-specific assistance affected some retrospective reviews. The original declarations were retained and whole reviews replaced where required.

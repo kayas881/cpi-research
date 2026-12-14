@@ -6,7 +6,9 @@ On 48 scripted recordings from one speaker, the streaming recognizer used **51 m
 
 The live design failed its timing gate. The repository preserves the [technical report](paper/report.pdf), [evaluation protocol](docs/protocol.md), [aggregate results](docs/results.md) and [Python tools](docs/reproduce.md) for replay, annotation and controlled arithmetic.
 
-**Hugging Face datasets** · [Synthetic Reasoning](https://huggingface.co/datasets/kayas/cpi-synthetic-reasoning) · [Causal Semantic Evaluation](https://huggingface.co/datasets/kayas/cpi-causal-semantic-evaluation) · [Load the text](docs/data.md)
+**Speech data** · [CPI Human Speech](https://huggingface.co/datasets/kayas/cpi-human-speech) · [Listening judgments and timing](docs/data.md#speech-collections)
+
+**Controlled text** · [Synthetic Reasoning](https://huggingface.co/datasets/kayas/cpi-synthetic-reasoning) · [Causal Semantic Evaluation](https://huggingface.co/datasets/kayas/cpi-causal-semantic-evaluation) · [Load the text](docs/data.md)
 
 <details>
 <summary>Load both collections from the Hub</summary>
@@ -54,6 +56,6 @@ The [reproduction guide](docs/reproduce.md) separates what you can recompute fro
 
 [Ayan Salmani](https://github.com/kayas881) · Independent Researcher, India
 
-[MIT](LICENSE) covers the original software and its usage instructions. Each controlled text package is separately licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Report and figure rights are reserved.
+[MIT](LICENSE) covers the original software and its usage instructions. The human speech collection and both controlled text packages are separately licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Report and figure rights are reserved.
 
 Research engineering, analysis checks and drafting used AI assistance. [Scope and disclosure](docs/protocol.md#scope-and-disclosure)

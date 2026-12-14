@@ -14,13 +14,13 @@ The tests check prefix truncation, evaluator classifications, immutable seals, c
 
 ## Reproduction boundary
 
-| Question | What v0.1.0 supports | What remains unavailable |
+| Question | What v0.2.0 supports | What remains unavailable |
 | --- | --- | --- |
 | Does a later update miss an otherwise reachable deadline? | Run `python examples/causal_replay.py` with the embedded marker and test frame boundaries. | This small fixture measures no ASR or model performance. |
 | Are the text partitions and references consistent? | Recount groups, sibling scripts, trace lengths, states and active targets in the two Parquet packages. | No claim of a fresh held-out test after inspecting these labels. |
 | Can the paper figures be rebuilt? | Redraw both plots from the bundled CSVs. The architecture diagram is drawn from the documented design. | The CSVs have already been aggregated. They cannot reproduce the bootstrap, leave-one-group-out analysis or per-case scoring. |
 | Can the extractor comparison be rerun? | Evaluate another extractor on the same text with the documented target definitions. | The original candidate implementations, model outputs, runtime, prompt cache and per-row predictions are outside the release. |
-| Can human timing or acoustic transfer be verified independently? | Inspect the timing rule, the schema of the public summaries and the review workflow. | Human WAVs, annotations, hypotheses and timing logs are restricted. Synthetic speech, fitted probes and calibration records are also withheld. |
+| Can human timing or acoustic transfer be verified independently? | Inspect [human audio and reviews](data.md#speech-collections), replay the cutoffs and count annotated timing windows. | Historical ASR hypotheses and execution logs, synthetic speech, fitted probes and calibration records remain withheld. The original model runs cannot be reconstructed from these materials alone. |
 
 The historical benchmark alignment pilot is outside this distribution. Neither the held-out benchmark nor its derivatives are needed to run the public tests.
 
